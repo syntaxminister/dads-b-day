@@ -1,31 +1,217 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mehdi Alhashemi's Birthday</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NATO Phonetic Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 900px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    button {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    #output {
+      height: 180px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
 </head>
-
 <body>
+  <div class="container">
+    <h1>NATO Phonetic Converter</h1>
 
-    <h1>🎉 Mehdi Alehashemi's Birthday! 🎉</h1>
+    <label>Enter text or NATO code:</label>
+    <textarea id="input" rows="5"></textarea>
 
-    <p>
-        تولدت مبارک، قهرمان زندگی من ❤️
-    </p>
+    <label>Enter keyword:</label>
+    <input type="text" id="keyword">
 
-    <p>
-        بابای عزیزم،
-        امروز فقط تولد تو نیست؛ روز قدردانی از تمام زحمت‌ها، عشق‌ها و فداکاری‌هایی است که بی‌منت برای من انجام دادی.
+    <div class="buttons">
+      <button onclick="encode()">Encode</button>
+      <button onclick="decode()">Decode</button>
+      <button onclick="reverseCode()">Reverse Code</button>
+      <button onclick="keyedEncode()">Keyed Encode</button>
+      <button onclick="keyedDecode()">Keyed Decode</button>
+      <button onclick="clearOutput()">Clear Output</button>
+    </div>
 
-        ممنونم برای تمام سفرهایی که کنارم بودی، برای تمام مسیرهایی که با حوصله همراهم آمدی و برای امید، آرامش و شادی‌ای که همیشه به من هدیه دادی. اگر امروز توانسته‌ام مدال‌ها و رتبه‌های مختلف را به دست بیاورم، بخش بزرگی از این موفقیت‌ها را مدیون حمایت، تلاش و باور تو هستم.
+    <label>Result / Copy-Paste Code:</label>
+    <textarea id="output" readonly></textarea>
+  </div>
 
-        تو همیشه به من یاد دادی که با تلاش و پشتکار می‌شود به هر هدفی رسید و من به داشتن پدری مثل تو افتخار می‌کنم.
+  <script>
+    const nato = {
+      A:"Alpha", B:"Bravo", C:"Charlie", D:"Delta", E:"Echo",
+      F:"Foxtrot", G:"Golf", H:"Hotel", I:"India", J:"Juliett",
+      K:"Kilo", L:"Lima", M:"Mike", N:"November", O:"Oscar",
+      P:"Papa", Q:"Quebec", R:"Romeo", S:"Sierra", T:"Tango",
+      U:"Uniform", V:"Victor", W:"Whiskey", X:"X-ray",
+      Y:"Yankee", Z:"Zulu"
+    };
 
-        امیدوارم همیشه سالم، خوشحال و پر از انرژی باشی و بتوانم گوشه‌ای از محبت‌هایت را جبران کنم.
+    const reverseNato = Object.fromEntries(
+      Object.entries(nato).map(([k, v]) => [v.toUpperCase(), k])
+    );
 
-        تولدت مبارک بابای مهربانم. دوستت دارم، بیشتر از آنچه بتوانم با کلمات بیان کنم. ❤️🎂
-    </p>
+    function toNato(text) {
+      return text.toUpperCase().split("").map(c => {
+        if (nato[c]) return nato[c];
+        if (c === " ") return "/";
+        return "";
+      }).filter(Boolean).join(" ");
+    }
 
+    function fromNato(code) {
+      return code.toUpperCase().split(/\s+/).map(word => {
+        if (word === "/") return " ";
+        return reverseNato[word] || "?";
+      }).join("");
+    }
+
+    function buildKeyedAlphabet(keyword) {
+      keyword = keyword.toUpperCase().replace(/[^A-Z]/g, "");
+      let seen = [];
+
+      for (let c of keyword) {
+        if (!seen.includes(c)) seen.push(c);
+      }
+
+      for (let c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+        if (!seen.includes(c)) seen.push(c);
+      }
+
+      return seen;
+    }
+
+    function keyedEncodeMessage(text, keyword) {
+      const alphabet = buildKeyedAlphabet(keyword);
+      let result = [];
+
+      for (let c of text.toUpperCase()) {
+        if (/[A-Z]/.test(c)) {
+          const index = alphabet.indexOf(c);
+          result.push(nato[String.fromCharCode(65 + index)]);
+        } else if (c === " ") {
+          result.push("/");
+        }
+      }
+
+      return result.join(" ");
+    }
+
+    function keyedDecodeMessage(code, keyword) {
+      const alphabet = buildKeyedAlphabet(keyword);
+
+      return code.toUpperCase().split(/\s+/).map(word => {
+        if (word === "/") return " ";
+        if (reverseNato[word]) {
+          const index = reverseNato[word].charCodeAt(0) - 65;
+          return alphabet[index];
+        }
+        return "?";
+      }).join("");
+    }
+
+    function encode() {
+      const input = document.getElementById("input").value;
+      document.getElementById("output").value = toNato(input);
+    }
+
+    function decode() {
+      const input = document.getElementById("input").value;
+      document.getElementById("output").value = fromNato(input);
+    }
+
+    function reverseCode() {
+      const input = document.getElementById("input").value.trim();
+      const reversed = input.split(/\s+/).reverse().join(" ");
+      document.getElementById("output").value = fromNato(reversed);
+    }
+
+    function keyedEncode() {
+      const input = document.getElementById("input").value;
+      const keyword = document.getElementById("keyword").value;
+
+      if (!keyword) {
+        alert("Please enter a keyword.");
+        return;
+      }
+
+      const keywordNato = toNato(keyword);
+      const messageNato = keyedEncodeMessage(input, keyword);
+
+      document.getElementById("output").value =
+        `KEYWORD: ${keywordNato}\nCODE: ${messageNato}`;
+    }
+
+    function keyedDecode() {
+      const input = document.getElementById("input").value;
+      const keyword = document.getElementById("keyword").value;
+
+      if (!keyword) {
+        alert("Please enter the keyword used for encoding.");
+        return;
+      }
+
+      document.getElementById("output").value = keyedDecodeMessage(input, keyword);
+    }
+
+    function clearOutput() {
+      document.getElementById("output").value = "";
+    }
+  </script>
 </body>
 </html>
